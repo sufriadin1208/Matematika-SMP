@@ -23,27 +23,7 @@ const BAGIAN = [
 
 const MATERI = [
 
-/* ---------------- KELAS 7 ---------------- */
-{ id: 'bilangan-bulat', bagian: 'k7', judul: 'Operasi bilangan bulat',
-  ringkas: 'Aturan tanda pada penjumlahan, pengurangan, perkalian, dan pembagian.',
-  isi: r`
-<p>Bilangan bulat terdiri atas bilangan negatif, nol, dan bilangan positif. Kunci utamanya adalah memperhatikan tanda.</p>
-<h3>Pengurangan</h3>
-<div class="rumus">$$a-(-b)=a+b,\qquad a-b=a+(-b)$$</div>
-<h3>Perkalian dan pembagian</h3>
-<p>Tanda yang sama menghasilkan hasil positif, tanda yang berbeda menghasilkan hasil negatif.</p>
-<div class="rumus">$$(+)\times(+)=+,\quad (-)\times(-)=+,\quad (+)\times(-)=-,\quad (-)\times(+)=-$$</div>
-<div class="catatan">Kerjakan perkalian dan pembagian lebih dulu daripada penjumlahan dan pengurangan, kecuali ada tanda kurung.</div>`,
-  widget: null,
-  soal: [
-    { t: r`Hasil dari $(-8)+(-5)-(-3)$ adalah ...`, o: ['$-16$', '$-10$', '$-6$', '$0$'], k: 1,
-      p: r`$-8-5+3=-10$.` },
-    { t: r`Hasil dari $(-4)\times(-3)\div(-2)$ adalah ...`, o: ['$-6$', '$6$', '$-24$', '$24$'], k: 0,
-      p: r`$(-4)\times(-3)=12$, lalu $12\div(-2)=-6$.` },
-    { t: r`Pukul 06.00 suhu suatu kota $-3^\circ$C. Suhu naik $2^\circ$C setiap jam. Suhu pukul 10.00 adalah ...`,
-      o: [r`$-1^\circ$C`, r`$3^\circ$C`, r`$5^\circ$C`, r`$8^\circ$C`], k: 2,
-      p: r`Dari pukul 06.00 ke 10.00 ada $4$ jam sehingga naik $8^\circ$C. Suhunya $-3+8=5^\circ$C.` }
-  ] },
+/* KELAS 7: lihat berkas k7.js */
 
 /* ---------------- KELAS 8 ---------------- */
 { id: 'pythagoras', bagian: 'k8', judul: 'Teorema Pythagoras',

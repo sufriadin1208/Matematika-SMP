@@ -22,6 +22,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <script src="materi.js"></script>
+<script src="k7.js"></script>
 <script>
 (function(){
   var $=function(s,root){return (root||document).querySelector(s)};
@@ -62,6 +63,7 @@
     return h;
   }
   function materi(m){
+    if(m.subbab) return bab(m);
     var b=byId(BAGIAN,m.bagian), sub=b.sub&&m.sub?byId(b.sub,m.sub):null;
     var h='<div class="crumb"><a href="#beranda">Beranda</a> / <a href="#bagian-'+b.id+'">'+b.nama+'</a>'+(sub?' / '+sub.nama:'')+'</div>';
     h+='<h1>'+m.judul+'</h1><p class="lead">'+m.ringkas+'</p>';
@@ -73,12 +75,44 @@
     return h;
   }
 
+  /* ---------------- Bab bersubbab ---------------- */
+  var LV=[['mudah','Mudah'],['sedang','Sedang'],['sulit','Sulit']];
+  function bab(m){
+    var b=byId(BAGIAN,m.bagian);
+    var h='<div class="crumb"><a href="#beranda">Beranda</a> / <a href="#bagian-'+b.id+'">'+b.nama+'</a></div>';
+    h+='<h1>'+m.judul+'</h1><p class="lead">'+m.ringkas+'</p>';
+    h+='<div class="card"><h2>Isi bab</h2><ol class="toc">';
+    m.subbab.forEach(function(s){ h+='<li><a class="goto" data-t="'+s.id+'">'+s.judul+'</a></li>'; });
+    h+='<li><a class="goto" data-t="evaluasi">Evaluasi akhir bab (30 soal)</a></li></ol></div>';
+    m.subbab.forEach(function(s){
+      h+='<section class="card" id="'+s.id+'"><h2>'+s.judul+'</h2>'+s.isi+'<h3>Contoh soal</h3>';
+      s.contoh.forEach(function(c,i){ h+='<div class="contoh"><b>Contoh '+(i+1)+'</b><p>'+c.t+'</p><div class="jawab"><b>Penyelesaian:</b> '+c.p+'</div></div>'; });
+      h+='<h3>Latihan ('+s.latihan.length+' soal)</h3><p class="skor" id="sk-'+s.id+'"></p><div id="q-'+s.id+'"></div></section>';
+    });
+    h+='<section class="card" id="evaluasi"><h2>Evaluasi akhir bab</h2><p>Pilih tingkat kesulitan. Tiap tingkat berisi 10 soal.</p><div class="levelbar"><div class="seg" id="evseg">';
+    LV.forEach(function(l,i){ h+='<button data-l="'+l[0]+'" aria-pressed="'+(i===0)+'">'+l[1]+' ('+m.akhir[l[0]].length+')</button>'; });
+    h+='</div></div><p class="skor" id="sk-ev"></p><div id="q-ev"></div></section>';
+    var daftar=daftarMateri(m.bagian), i=daftar.indexOf(m);
+    h+='<div class="pn"><span>'+(i>0?'<a href="#materi-'+daftar[i-1].id+'">&larr; '+daftar[i-1].judul+'</a>':'')+'</span><span>'+(i<daftar.length-1?'<a href="#materi-'+daftar[i+1].id+'">'+daftar[i+1].judul+' &rarr;</a>':'')+'</span></div>';
+    return h;
+  }
+  function pasangBab(m){
+    $$('.goto').forEach(function(a){ a.onclick=function(e){ e.preventDefault(); var el=document.getElementById(a.dataset.t); if(el&&el.scrollIntoView) el.scrollIntoView({behavior:'smooth',block:'start'}); }; });
+    m.subbab.forEach(function(s){ pasangSoal(s.latihan,$('#q-'+s.id),$('#sk-'+s.id)); });
+    function tampil(l){
+      $$('#evseg button').forEach(function(b){ b.setAttribute('aria-pressed',b.dataset.l===l); });
+      pasangSoal(m.akhir[l],$('#q-ev'),$('#sk-ev'));
+    }
+    $$('#evseg button').forEach(function(b){ b.onclick=function(){ tampil(b.dataset.l); }; });
+    tampil('mudah');
+  }
+
   /* ---------------- Latihan soal ---------------- */
-  function pasangSoal(list){
-    var benar=0, jawab=0, box=$('#soal'), skor=$('#skor');
-    function upd(){ skor.textContent= jawab? ('Benar '+benar+' dari '+jawab+' soal yang dijawab') : ('Ada '+list.length+' soal. Pilih satu jawaban untuk tiap soal.'); }
+  function pasangSoal(list, box, skor){
+    var benar=0, jawab=0;
+    function upd(){ skor.textContent= jawab? ('Benar '+benar+' dari '+jawab+' soal yang dijawab (dari '+list.length+' soal)') : ('Ada '+list.length+' soal. Pilih satu jawaban untuk tiap soal.'); }
     box.innerHTML=list.map(function(s,i){
-      return '<div class="soal" data-i="'+i+'"><b>'+(i+1)+'.</b> '+s.t+s.o.map(function(o,j){return '<button class="opt" data-j="'+j+'">'+String.fromCharCode(65+j)+'. '+o+'</button>'}).join('')+'<div class="catatan" hidden></div></div>';
+      return '<div class="soal" data-i="'+i+'"><b>'+(i+1)+'.</b> '+s.t+(s.g||'')+s.o.map(function(o,j){return '<button class="opt" data-j="'+j+'">'+String.fromCharCode(65+j)+'. '+o+'</button>'}).join('')+'<div class="catatan" hidden></div></div>';
     }).join('');
     tex(box); upd();
     $$('.soal',box).forEach(function(el){
@@ -201,7 +235,7 @@
     else if(m){ aktif=m.bagian; html=materi(m); }
     else html=beranda();
     renderNav(aktif); isi.innerHTML=html; tex(isi);
-    if(m){ try{ if(m.widget&&WIDGET[m.widget]) WIDGET[m.widget]($('#widget')); }catch(e){ if(window.console) console.error(e); } pasangSoal(m.soal); }
+    if(m){ try{ if(m.widget&&WIDGET[m.widget]) WIDGET[m.widget]($('#widget')); }catch(e){ if(window.console) console.error(e); } if(m.subbab) pasangBab(m); else pasangSoal(m.soal,$('#soal'),$('#skor')); }
     window.scrollTo(0,0);
   }
   addEventListener('hashchange',route);
