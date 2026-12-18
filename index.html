@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Belajar matematika</title>
+<meta name="claude:search" content="Web pembelajaran matematika berbahasa Indonesia dengan bagian Kelas 7, 8, 9 dan Olimpiade (aljabar, teori bilangan, kombinatorik, geometri). Tiap bab berisi ringkasan, simulasi interaktif, dan soal latihan dengan pembahasan. Tampilan biru dan oranye untuk ponsel.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand"><a href="#beranda">Belajar Matematika</a><span>Materi, simulasi, dan latihan soal</span></div>
+    <nav id="nav" aria-label="Menu utama"></nav>
+  </div>
+</header>
+<main class="wrap" id="isi"></main>
+<footer>Contoh soal dan angka pada halaman ini dibuat sebagai latihan.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="materi.js"></script>
+<script>
+(function(){
+  var $=function(s,root){return (root||document).querySelector(s)};
+  var $$=function(s,root){return Array.prototype.slice.call((root||document).querySelectorAll(s))};
+  function tex(el){ try{ if(window.renderMathInElement) renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false}); }catch(e){} }
+  function byId(list,id){ for(var i=0;i<list.length;i++) if(list[i].id===id) return list[i]; return null; }
+  function fmt(x,d){ if(!isFinite(x)) return '-'; if(Math.abs(x)>=1e12) return x.toExponential(3).replace('.',','); var p=Math.pow(10,d==null?6:d); return (Math.round(x*p)/p).toLocaleString('id-ID',{maximumFractionDigits:d==null?6:d}); }
+  function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+
+  /* ---------------- Navigasi ---------------- */
+  function renderNav(aktif){
+    var h='<a href="#beranda"'+(aktif==='beranda'?' aria-current="page"':'')+'>Beranda</a>';
+    BAGIAN.forEach(function(b){ h+='<a href="#bagian-'+b.id+'"'+(aktif===b.id?' aria-current="page"':'')+'>'+b.nama+'</a>'; });
+    $('#nav').innerHTML=h;
+  }
+  function kartu(m){ return '<a class="topic" href="#materi-'+m.id+'"><b>'+m.judul+'</b><small>'+m.ringkas+'</small></a>'; }
+  function daftarMateri(bid){ return MATERI.filter(function(m){return m.bagian===bid}); }
+
+  /* ---------------- Halaman ---------------- */
+  function beranda(){
+    var h='<h1>Pilih bagian</h1><p class="lead">Baca ringkasan, ubah angkanya sendiri pada simulasi, lalu kerjakan soal latihan.</p><div class="grid">';
+    BAGIAN.forEach(function(b){
+      h+='<a class="topic" href="#bagian-'+b.id+'"><b>'+b.nama+'</b><small>'+b.ket+'</small><br><small>'+daftarMateri(b.id).length+' materi</small></a>';
+    });
+    return h+'</div>';
+  }
+  function bagian(b){
+    var h='<div class="crumb"><a href="#beranda">Beranda</a> / '+b.nama+'</div><h1>'+b.nama+'</h1><p class="lead">'+b.ket+'</p>';
+    var daftar=daftarMateri(b.id);
+    if(b.sub){
+      b.sub.forEach(function(s){
+        var ds=daftar.filter(function(m){return m.sub===s.id});
+        h+='<h2 class="sub">'+s.nama+'</h2><div class="grid">'+(ds.length?ds.map(kartu).join(''):'<p class="kosong">Belum ada materi.</p>')+'</div>';
+      });
+    } else {
+      h+='<div class="grid">'+(daftar.length?daftar.map(kartu).join(''):'<p class="kosong">Belum ada materi.</p>')+'</div>';
+    }
+    return h;
+  }
+  function materi(m){
+    var b=byId(BAGIAN,m.bagian), sub=b.sub&&m.sub?byId(b.sub,m.sub):null;
+    var h='<div class="crumb"><a href="#beranda">Beranda</a> / <a href="#bagian-'+b.id+'">'+b.nama+'</a>'+(sub?' / '+sub.nama:'')+'</div>';
+    h+='<h1>'+m.judul+'</h1><p class="lead">'+m.ringkas+'</p>';
+    h+='<div class="card">'+m.isi+'</div>';
+    if(m.widget) h+='<div class="card" id="widget"></div>';
+    h+='<div class="card"><h2>Latihan soal</h2><p class="skor" id="skor"></p><div id="soal"></div></div>';
+    var daftar=daftarMateri(m.bagian), i=daftar.indexOf(m);
+    h+='<div class="pn"><span>'+(i>0?'<a href="#materi-'+daftar[i-1].id+'">&larr; '+daftar[i-1].judul+'</a>':'')+'</span><span>'+(i<daftar.length-1?'<a href="#materi-'+daftar[i+1].id+'">'+daftar[i+1].judul+' &rarr;</a>':'')+'</span></div>';
+    return h;
+  }
+
+  /* ---------------- Latihan soal ---------------- */
+  function pasangSoal(list){
+    var benar=0, jawab=0, box=$('#soal'), skor=$('#skor');
+    function upd(){ skor.textContent= jawab? ('Benar '+benar+' dari '+jawab+' soal yang dijawab') : ('Ada '+list.length+' soal. Pilih satu jawaban untuk tiap soal.'); }
+    box.innerHTML=list.map(function(s,i){
+      return '<div class="soal" data-i="'+i+'"><b>'+(i+1)+'.</b> '+s.t+s.o.map(function(o,j){return '<button class="opt" data-j="'+j+'">'+String.fromCharCode(65+j)+'. '+o+'</button>'}).join('')+'<div class="catatan" hidden></div></div>';
+    }).join('');
+    tex(box); upd();
+    $$('.soal',box).forEach(function(el){
+      var s=list[+el.dataset.i];
+      $$('.opt',el).forEach(function(b){
+        b.onclick=function(){
+          var j=+b.dataset.j; jawab++; if(j===s.k) benar++;
+          $$('.opt',el).forEach(function(x){ x.disabled=true; var xj=+x.dataset.j; if(xj===s.k) x.classList.add('benar'); else if(xj===j) x.classList.add('salah'); });
+          var c=$('.catatan',el); c.hidden=false; c.innerHTML='<b>'+(j===s.k?'Benar. ':'Belum tepat. ')+'</b>'+s.p; tex(c); upd();
+        };
+      });
+    });
+  }
+
+  /* ---------------- Simulasi ---------------- */
+  var WIDGET={};
+
+  WIDGET.barisan=function(root){
+    root.innerHTML='<h2>Simulasi barisan dan deret</h2>'+
+      '<div class="seg" role="group" aria-label="Jenis"><button id="jn-a" aria-pressed="true">Aritmetika</button><button id="jn-g" aria-pressed="false">Geometri</button></div>'+
+      '<div class="ctl"><label>Suku pertama (a)<input id="in-a" type="number" step="any" value="3"></label>'+
+      '<label><span id="lb-b">Beda (b)</span><input id="in-b" type="number" step="any" value="4"></label>'+
+      '<label>Banyak suku (n)<input id="in-n" type="number" min="1" max="20" step="1" value="10"></label></div>'+
+      '<div class="hasil" id="hasil"></div><h3>Sepuluh suku pertama</h3><div class="bars" id="bars"></div><div class="catatan" id="tak"></div>';
+    var jenis='a';
+    function hitung(){
+      var a=+$('#in-a',root).value, b=+$('#in-b',root).value, n=Math.max(1,Math.min(20,Math.floor(+$('#in-n',root).value)||1));
+      var ar=jenis==='a', t=[], i;
+      for(i=1;i<=Math.max(n,10);i++) t.push(ar? a+(i-1)*b : a*Math.pow(b,i-1));
+      var Un=t[n-1], Sn= ar? n/2*(2*a+(n-1)*b) : (b===1? a*n : a*(Math.pow(b,n)-1)/(b-1));
+      $('#hasil',root).innerHTML='<div><small>Suku ke-'+n+'</small><b>'+fmt(Un)+'</b></div><div><small>Jumlah '+n+' suku</small><b>'+fmt(Sn)+'</b></div><div><small>'+(ar?'Beda':'Rasio')+'</small><b>'+fmt(b)+'</b></div>';
+      var s10=t.slice(0,10), mx=Math.max.apply(null,s10.map(Math.abs))||1;
+      $('#bars',root).innerHTML=s10.map(function(v,k){ return '<div class="bar"><i class="'+(v<0?'neg':'')+'" style="height:'+Math.max(2,Math.abs(v)/mx*130)+'px"></i><span>'+fmt(v)+'</span><span>U'+(k+1)+'</span></div>'; }).join('');
+      var th=$('#tak',root);
+      if(!ar&&Math.abs(b)<1){ th.innerHTML='Deret tak hingga: $S_\\infty=\\dfrac{'+fmt(a)+'}{1-'+(b<0?'('+fmt(b)+')':fmt(b))+'}='+fmt(a/(1-b))+'$'; tex(th); }
+      else if(!ar) th.textContent='Rasio '+fmt(b)+' tidak membuat deretnya konvergen (harus |r| < 1). Coba rasio 0,5.';
+      else th.textContent='Pilih Geometri dengan rasio antara -1 dan 1 untuk melihat jumlah tak hingganya.';
+    }
+    function set(j){ jenis=j; $('#jn-a',root).setAttribute('aria-pressed',j==='a'); $('#jn-g',root).setAttribute('aria-pressed',j==='g'); $('#lb-b',root).textContent=j==='a'?'Beda (b)':'Rasio (r)'; hitung(); }
+    $('#jn-a',root).onclick=function(){ $('#in-b',root).value=4; set('a'); };
+    $('#jn-g',root).onclick=function(){ $('#in-b',root).value=0.5; set('g'); };
+    ['#in-a','#in-b','#in-n'].forEach(function(id){ $(id,root).addEventListener('input',hitung); });
+    hitung();
+  };
+
+  WIDGET.eksponen=function(root){
+    root.innerHTML='<h2>Grafik eksponen dan logaritma</h2>'+
+      '<div class="ctl"><label>Basis a: <b id="vb">2</b><input id="base" type="range" min="0.2" max="4" step="0.1" value="2"></label></div>'+
+      '<canvas id="cv" aria-label="Grafik"></canvas>'+
+      '<p style="margin:8px 0 0;font-size:.9rem;color:var(--muted)"><span style="color:var(--blue)">&#9632;</span> $y=a^x$ &nbsp; <span style="color:var(--orange)">&#9632;</span> $y=\\,^a\\log x$ &nbsp; (garis putus-putus: $y=x$)</p>'+
+      '<div class="catatan" id="info"></div>';
+    tex(root);
+    function gambar(){
+      var c=$('#cv',root); if(!c.offsetParent) return;
+      var dpr=window.devicePixelRatio||1, W=c.clientWidth, H=c.clientHeight; c.width=W*dpr; c.height=H*dpr;
+      var g=c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+      var a=+$('#base',root).value, X0=-4,X1=6,Y0=-4,Y1=6;
+      var px=function(x){return (x-X0)/(X1-X0)*W}, py=function(y){return H-(y-Y0)/(Y1-Y0)*H}, i;
+      g.strokeStyle=css('--line'); g.lineWidth=1; g.fillStyle=css('--muted'); g.font='11px sans-serif';
+      for(i=X0;i<=X1;i++){ g.beginPath(); g.moveTo(px(i),0); g.lineTo(px(i),H); g.stroke(); if(i) g.fillText(i,px(i)+2,py(0)-3); }
+      for(i=Y0;i<=Y1;i++){ g.beginPath(); g.moveTo(0,py(i)); g.lineTo(W,py(i)); g.stroke(); if(i) g.fillText(i,px(0)+3,py(i)-2); }
+      g.strokeStyle=css('--ink'); g.lineWidth=1.6; g.beginPath(); g.moveTo(px(0),0); g.lineTo(px(0),H); g.moveTo(0,py(0)); g.lineTo(W,py(0)); g.stroke();
+      g.setLineDash([6,5]); g.strokeStyle=css('--muted'); g.beginPath(); g.moveTo(px(X0),py(X0)); g.lineTo(px(X1),py(X1)); g.stroke(); g.setLineDash([]);
+      var ok=Math.abs(a-1)>0.001;
+      function kurva(f,xa,xb,col){ g.strokeStyle=col; g.lineWidth=2.6; g.beginPath(); var m=false; for(var s=0;s<=400;s++){ var x=xa+(xb-xa)*s/400, y=f(x); if(!isFinite(y)||y<Y0-2||y>Y1+2){m=false;continue} if(!m){g.moveTo(px(x),py(y));m=true}else g.lineTo(px(x),py(y)); } g.stroke(); }
+      if(ok){ kurva(function(x){return Math.pow(a,x)},X0,X1,css('--blue')); kurva(function(x){return Math.log(x)/Math.log(a)},0.0005,X1,css('--orange'));
+        g.fillStyle=css('--blue'); g.beginPath(); g.arc(px(0),py(1),4.5,0,7); g.fill(); g.fillStyle=css('--orange'); g.beginPath(); g.arc(px(1),py(0),4.5,0,7); g.fill(); }
+      var inf=$('#info',root);
+      inf.innerHTML= !ok ? 'Basis 1 tidak dipakai. Geser sedikit ke kiri atau kanan.' : a>1 ? 'Basis lebih dari 1: kedua grafik <b>naik</b>. Grafik biru melalui (0, 1) dan grafik oranye melalui (1, 0).' : 'Basis antara 0 dan 1: kedua grafik <b>turun</b>. Grafik biru tetap melalui (0, 1) dan grafik oranye melalui (1, 0).';
+    }
+    $('#base',root).addEventListener('input',function(){ $('#vb',root).textContent=this.value; gambar(); });
+    window.__redraw=gambar; gambar();
+  };
+
+  WIDGET.stewart=function(root){
+    root.innerHTML='<h2>Simulasi Teorema Stewart</h2>'+
+      '<div class="ctl">'+
+      '<label>BC = a: <b id="va">5</b><input id="sa" type="range" min="3" max="14" step="0.5" value="5"></label>'+
+      '<label>AB = c: <b id="vc">4</b><input id="sc" type="range" min="2" max="14" step="0.5" value="4"></label>'+
+      '<label>AC = b: <b id="vb">6</b><input id="sb" type="range" min="2" max="14" step="0.5" value="6"></label>'+
+      '<label>BD = m: <b id="vm">2</b><input id="sm" type="range" min="0.5" max="4.5" step="0.5" value="2"></label></div>'+
+      '<canvas id="cv" aria-label="Segitiga ABC dengan titik D pada BC"></canvas>'+
+      '<div class="hasil" id="hasil"></div><div class="catatan" id="info"></div>';
+    function gambar(){
+      var a=+$('#sa',root).value, c=+$('#sc',root).value, b=+$('#sb',root).value, m=+$('#sm',root).value;
+      var sm=$('#sm',root); sm.max=a-0.5; if(m>a-0.5){ m=a-0.5; sm.value=m; }
+      $('#va',root).textContent=a; $('#vc',root).textContent=c; $('#vb',root).textContent=b; $('#vm',root).textContent=m;
+      var cv=$('#cv',root), info=$('#info',root), hasil=$('#hasil',root);
+      var dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight; cv.width=W*dpr; cv.height=H*dpr;
+      var g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+      if(!(a<b+c && b<a+c && c<a+b)){ hasil.innerHTML=''; info.textContent='Ketiga sisi ini tidak bisa membentuk segitiga. Jumlah dua sisi harus lebih besar daripada sisi ketiga.'; return; }
+      var n=a-m, x=(c*c-b*b+a*a)/(2*a), y=Math.sqrt(Math.max(0,c*c-x*x));
+      var d2=(b*b*m+c*c*n)/a-m*n, d=Math.sqrt(d2), ukur=Math.hypot(x-m,y);
+      var xmin=Math.min(0,x), xmax=Math.max(a,x), pad=34, s=Math.min((W-2*pad)/(xmax-xmin),(H-2*pad)/y);
+      var ox=pad+((W-2*pad)-(xmax-xmin)*s)/2-xmin*s, oy=H-pad-((H-2*pad)-y*s)/2+0;
+      var P=function(px,py){return [ox+px*s, oy-py*s]}, B=P(0,0), C=P(a,0), A=P(x,y), D=P(m,0);
+      g.lineWidth=2.4; g.strokeStyle=css('--blue'); g.beginPath(); g.moveTo(B[0],B[1]); g.lineTo(C[0],C[1]); g.lineTo(A[0],A[1]); g.closePath(); g.stroke();
+      g.strokeStyle=css('--orange'); g.lineWidth=3; g.beginPath(); g.moveTo(A[0],A[1]); g.lineTo(D[0],D[1]); g.stroke();
+      g.fillStyle=css('--ink'); g.font='bold 14px sans-serif';
+      [['A',A,-6,-8],['B',B,-16,16],['C',C,6,16],['D',D,-4,18]].forEach(function(t){ g.beginPath(); g.arc(t[1][0],t[1][1],3.5,0,7); g.fill(); g.fillText(t[0],t[1][0]+t[2],t[1][1]+t[3]); });
+      var kiri=c*c*n+b*b*m, kanan=a*(d2+m*n);
+      hasil.innerHTML='<div><small>m = BD, n = DC</small><b>'+fmt(m,2)+' dan '+fmt(n,2)+'</b></div>'+
+        '<div><small>Ruas kiri: c²n + b²m</small><b>'+fmt(kiri,3)+'</b></div>'+
+        '<div><small>Ruas kanan: a(d² + mn)</small><b>'+fmt(kanan,3)+'</b></div>'+
+        '<div><small>AD dari rumus</small><b>'+fmt(d,3)+'</b></div>'+
+        '<div><small>AD diukur dari gambar</small><b>'+fmt(ukur,3)+'</b></div>';
+      info.textContent='Panjang AD dari rumus dan dari gambar sama untuk semua pilihan sisi dan posisi D yang membentuk segitiga.';
+    }
+    ['#sa','#sc','#sb','#sm'].forEach(function(id){ $(id,root).addEventListener('input',gambar); });
+    window.__redraw=gambar; gambar();
+  };
+
+  /* ---------------- Router ---------------- */
+  function route(){
+    var h=(location.hash||'#beranda').slice(1), isi=$('#isi'), aktif='beranda', html='', m=null, b=null;
+    window.__redraw=null;
+    if(h.indexOf('bagian-')===0){ b=byId(BAGIAN,h.slice(7)); }
+    else if(h.indexOf('materi-')===0){ m=byId(MATERI,h.slice(7)); }
+    if(b){ aktif=b.id; html=bagian(b); }
+    else if(m){ aktif=m.bagian; html=materi(m); }
+    else html=beranda();
+    renderNav(aktif); isi.innerHTML=html; tex(isi);
+    if(m){ try{ if(m.widget&&WIDGET[m.widget]) WIDGET[m.widget]($('#widget')); }catch(e){ if(window.console) console.error(e); } pasangSoal(m.soal); }
+    window.scrollTo(0,0);
+  }
+  addEventListener('hashchange',route);
+  addEventListener('resize',function(){ if(window.__redraw) window.__redraw(); });
+  addEventListener('load',function(){ tex(document.body); });
+  route();
+})();
+</script>
+</body>
+</html>
