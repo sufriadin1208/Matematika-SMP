@@ -10,8 +10,8 @@ const r = String.raw;
 
 const BAGIAN = [
   { id: 'k7', nama: 'Kelas 7', ket: 'Bilangan, aljabar dasar, perbandingan' },
-  { id: 'k8', nama: 'Kelas 8', ket: 'Pythagoras, lingkaran, bangun ruang' },
-  { id: 'k9', nama: 'Kelas 9', ket: 'Eksponen, barisan dan deret, transformasi' },
+  { id: 'k8', nama: 'Kelas 8', ket: 'Bilangan berpangkat, Pythagoras, PLSV, fungsi, garis lurus, statistika' },
+  { id: 'k9', nama: 'Kelas 9', ket: 'SPLDV, bangun ruang, transformasi geometri, peluang dan sampel' },
   { id: 'olim', nama: 'Olimpiade', ket: 'Aljabar, teori bilangan, kombinatorik, geometri',
     sub: [
       { id: 'aljabar', nama: 'Aljabar' },
@@ -26,30 +26,12 @@ const MATERI = [
 /* KELAS 7: lihat berkas k7.js */
 
 /* ---------------- KELAS 8 ---------------- */
-{ id: 'pythagoras', bagian: 'k8', judul: 'Teorema Pythagoras',
-  ringkas: 'Hubungan sisi-sisi segitiga siku-siku dan tripel Pythagoras.',
-  isi: r`
-<p>Pada segitiga siku-siku dengan sisi miring (hipotenusa) $c$ dan dua sisi siku-siku $a$ dan $b$:</p>
-<div class="rumus">$$a^2+b^2=c^2$$</div>
-<h3>Tripel Pythagoras yang sering muncul</h3>
-<div class="rumus">$$3,4,5\qquad 5,12,13\qquad 8,15,17\qquad 7,24,25$$</div>
-<p>Kelipatan dari tripel ini juga tripel, misalnya $6,8,10$ dan $9,12,15$.</p>
-<div class="catatan">Sebelum menghitung panjang sisi miring, cek dulu apakah angkanya sudah termasuk tripel. Cara ini sering lebih cepat.</div>`,
-  widget: null,
-  soal: [
-    { t: r`Dua sisi siku-siku sebuah segitiga panjangnya $9$ cm dan $12$ cm. Panjang sisi miringnya adalah ...`,
-      o: ['$13$ cm', '$14$ cm', '$15$ cm', '$21$ cm'], k: 2,
-      p: r`$\sqrt{9^2+12^2}=\sqrt{225}=15$ cm.` },
-    { t: r`Sebuah tangga $13$ m bersandar pada dinding dan kakinya berjarak $5$ m dari dinding. Tinggi ujung tangga dari tanah adalah ...`,
-      o: ['$12$ m', '$8$ m', '$10$ m', '$18$ m'], k: 0,
-      p: r`$\sqrt{13^2-5^2}=\sqrt{144}=12$ m.` },
-    { t: r`Panjang diagonal persegi panjang berukuran $24$ cm $\times$ $7$ cm adalah ...`,
-      o: ['$23$ cm', '$25$ cm', '$27$ cm', '$31$ cm'], k: 1,
-      p: r`$\sqrt{24^2+7^2}=\sqrt{625}=25$ cm.` }
-  ] },
+/* KELAS 8: lihat berkas k8.js */
 
 /* ---------------- KELAS 9 ---------------- */
-{ id: 'eksponen-logaritma', bagian: 'k9', judul: 'Eksponen dan logaritma',
+/* KELAS 9: lihat berkas k9.js */
+/* (Eksponen dan Barisan dipindah ke Olimpiade > Aljabar) */
+{ id: 'eksponen-logaritma', bagian: 'olim', sub: 'aljabar', judul: 'Eksponen dan logaritma',
   ringkas: 'Sifat eksponen dan logaritma, dengan grafik yang bisa digeser basisnya.',
   isi: r`
 <p>Fungsi $y=a^x$ dan $y=\,^a\log x$ adalah cermin satu sama lain terhadap garis $y=x$.</p>
@@ -68,7 +50,7 @@ const MATERI = [
       p: r`$3^{2x}=3^3$ sehingga $2x=3$ dan $x=\tfrac32$.` }
   ] },
 
-{ id: 'barisan-deret', bagian: 'k9', judul: 'Barisan dan deret',
+{ id: 'barisan-deret', bagian: 'olim', sub: 'aljabar', judul: 'Barisan dan deret',
   ringkas: 'Aritmetika, geometri, dan geometri tak hingga dengan simulasi suku dan jumlah.',
   isi: r`
 <h3>Aritmetika</h3>
