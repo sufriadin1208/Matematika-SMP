@@ -136,8 +136,8 @@
 
   /* ---------------- E-book Olimpiade (bab gratis dan bab berkode) ---------------- */
   var EBAB=window.EBAB=window.EBAB||{};
-  function kodeSimpan(k){ try{ if(k==null) localStorage.removeItem('osnk-kode'); else localStorage.setItem('osnk-kode',k); }catch(e){} }
-  function kodeAmbil(){ try{ return localStorage.getItem('osnk-kode')||''; }catch(e){ return ''; } }
+  function kodeSimpan(n,k){ try{ if(k==null) localStorage.removeItem('osnk-kode-'+n); else localStorage.setItem('osnk-kode-'+n,k); }catch(e){} }
+  function kodeAmbil(n){ try{ return localStorage.getItem('osnk-kode-'+n)||''; }catch(e){ return ''; } }
   function angkaIsi(s){
     if(s==null) return NaN;
     s=String(s).trim().replace(/\s+/g,'').replace(/[\u2212\u2013]/g,'-').replace(/\u202f/g,'').replace(/%/g,'');
@@ -157,10 +157,10 @@
     var h='<div class="crumb"><a href="#beranda">Beranda</a> / <a href="#bagian-'+b.id+'">'+b.nama+'</a>'+(sub?' / '+sub.nama:'')+'</div>';
     h+='<h1>'+m.judul+'</h1><p class="lead">'+m.ringkas+'</p>';
     if(!d){
-      h+='<div class="card gerbang"><h2>Bab ini khusus pemegang kode akses</h2><p>Bab 1 dapat dibuka gratis. Bab 2 sampai 24 dibuka dengan kode akses dari penulis. Satu kode berlaku untuk semua bab.</p>'+
-         '<label for="kode"><b>Kode akses</b></label><input id="kode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" value="'+kodeAmbil().replace(/[^A-Za-z0-9_-]/g,'')+'">'+
+      h+='<div class="card gerbang"><h2>Bab ini khusus pemegang kode akses</h2><p>Bab 1 dapat dibuka gratis. Bab ini dibuka dengan kode akses yang kamu dapat setelah pembayaran. Kode berlaku untuk bab yang dibeli saja.</p>'+
+         '<label for="kode"><b>Kode akses</b></label><input id="kode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" value="'+kodeAmbil(m.nomor).replace(/[^A-Za-z0-9_-]/g,'')+'">'+
          '<button class="btn" id="bukakode">Buka bab</button><div class="pesan" id="pesan" role="status" aria-live="polite"></div>'+
-         '<p>Belum punya kode? Hubungi penulis lewat Instagram <a href="https://instagram.com/cupink13" target="_blank" rel="noopener">@cupink13</a>.</p></div>';
+         '<p>Belum punya kode untuk Bab '+m.nomor+'? Hubungi penulis lewat Instagram <a href="https://instagram.com/cupink13" target="_blank" rel="noopener">@cupink13</a>.</p></div>';
     } else {
       h+='<div class="card eb">'+d.pre+'</div>';
       h+='<div class="card"><h2>Isi bab</h2><ol class="toc">';
@@ -197,8 +197,8 @@
     kode=String(kode||'').trim(); if(!kode){ say('Isi kode akses dulu.'); return; }
     say('Memeriksa kode...');
     fetch(window.OSNK_API+'?kode='+encodeURIComponent(kode)+'&bab='+m.nomor).then(function(r){return r.json();}).then(function(j){
-      if(j&&j.ok&&j.data){ EBAB[m.id]=j.data; kodeSimpan(kode); route(); }
-      else { say((j&&j.pesan)||'Kode tidak dikenali.'); if(auto) kodeSimpan(null); }
+      if(j&&j.ok&&j.data){ EBAB[m.id]=j.data; kodeSimpan(m.nomor,kode); route(); }
+      else { say((j&&j.pesan)||'Kode tidak dikenali.'); if(auto) kodeSimpan(m.nomor,null); }
     }).catch(function(){ say('Tidak bisa terhubung ke layanan kode. Coba lagi sebentar lagi.'); });
   }
   function pasangEbook(m){
@@ -207,7 +207,7 @@
       var t=$('#bukakode'), inp=$('#kode');
       if(t) t.onclick=function(){ muatBab(m,inp.value,false); };
       if(inp) inp.onkeydown=function(e){ if(e.key==='Enter') muatBab(m,inp.value,false); };
-      if(kodeAmbil()&&window.OSNK_API) muatBab(m,kodeAmbil(),true);
+      if(kodeAmbil(m.nomor)&&window.OSNK_API) muatBab(m,kodeAmbil(m.nomor),true);
       return;
     }
     $$('.goto').forEach(function(a){ a.onclick=function(e){ e.preventDefault(); var el=document.getElementById(a.dataset.t); if(el&&el.scrollIntoView) el.scrollIntoView({behavior:'smooth',block:'start'}); }; });
