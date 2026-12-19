@@ -133,3 +133,10 @@ figure.gbr figcaption{font-size:.85rem;color:var(--muted);margin-top:4px}
 
 .btn{font:inherit;font-weight:700;border:0;border-radius:8px;padding:9px 16px;background:var(--blue);color:#fff;cursor:pointer}
 .btn:hover{filter:brightness(1.08)}
+a.btn{display:inline-block;text-decoration:none}
+.langkah{padding-left:20px}.langkah li{margin:6px 0}
+table.harga{border-collapse:collapse;width:100%;max-width:460px}
+table.harga td{border-bottom:1px solid var(--line);padding:8px 4px}
+table.harga td.kn{text-align:right;font-weight:800;white-space:nowrap}
+img.qris{max-width:260px;width:100%;border:1px solid var(--line);border-radius:10px}
+.catatan{color:var(--muted);font-size:.9rem}

@@ -57,6 +57,7 @@
   function bagian(b){
     var h='<div class="crumb"><a href="#beranda">Beranda</a> / '+b.nama+'</div><h1>'+b.nama+'</h1><p class="lead">'+b.ket+'</p>';
     var daftar=daftarMateri(b.id);
+    if(b.id==='olim') h+='<p><a class="btn" href="#beli">Cara membeli bab berkode</a></p>';
     if(b.sub){
       b.sub.forEach(function(s){
         var ds=daftar.filter(function(m){return m.sub===s.id});
@@ -151,6 +152,32 @@
     return NaN;
   }
   function samaAngka(a,b){ return isFinite(a)&&isFinite(b)&&Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(b)); }
+
+  function rp(n){ return 'Rp'+String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
+  function esc(t){ return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
+  function linkWA(teks){ var B=window.OSNK_BELI||{}; if(!B.wa) return ''; return 'https://wa.me/'+String(B.wa).replace(/\D/g,'')+'?text='+encodeURIComponent(teks); }
+  function tombolBeli(teks,label){
+    var u=linkWA(teks);
+    if(u) return '<a class="btn" href="'+u+'" target="_blank" rel="noopener">'+label+'</a>';
+    return '<a class="btn" href="https://instagram.com/cupink13" target="_blank" rel="noopener">Hubungi lewat Instagram @cupink13</a>';
+  }
+  function halamanBeli(){
+    var B=window.OSNK_BELI||{}, h='<div class="crumb"><a href="#beranda">Beranda</a> / Cara membeli</div><h1>Cara membeli e-book OSN-K</h1>';
+    h+='<p class="lead">Bab 1 gratis. Bab 2 sampai 24 dibuka dengan kode akses. Kode berlaku selamanya, cukup dibeli satu kali.</p>';
+    h+='<div class="card"><h2>Langkah</h2><ol class="langkah"><li>Pilih bab yang ingin dibeli, lalu klik tombol WhatsApp di bawah. Pesan pembelian sudah terisi otomatis.</li>'+
+       '<li>Lakukan pembayaran sesuai petunjuk di bagian Pembayaran.</li><li>Kirim tangkapan layar bukti bayar lewat WhatsApp.</li>'+
+       '<li>Setelah pembayaran dicek, kode akses dikirim lewat WhatsApp.</li><li>Buka web ini, pilih Olimpiade, pilih bab, ketik kode, lalu klik Buka bab.</li></ol></div>';
+    var hg='';
+    if(B.hargaBab>0) hg+='<tr><td>Satu bab (Bab 2-24)</td><td class="kn">'+rp(B.hargaBab)+'</td></tr>';
+    (B.paket||[]).forEach(function(p){ hg+='<tr><td>'+esc(p.nama)+'</td><td class="kn">'+rp(p.harga)+'</td></tr>'; });
+    h+='<div class="card"><h2>Harga</h2>'+(hg?'<table class="harga">'+hg+'</table>':'<p>Harga dapat ditanyakan lewat WhatsApp.</p>')+'</div>';
+    var by=''; (B.bayar||[]).forEach(function(t){ by+='<li>'+esc(t)+'</li>'; });
+    h+='<div class="card"><h2>Pembayaran</h2>'+(by?'<ul>'+by+'</ul>':'<p>Cara pembayaran akan dikirim lewat WhatsApp.</p>')+
+       (B.qris?'<p><img class="qris" src="'+esc(B.qris)+'" alt="QRIS pembayaran"></p>':'')+
+       '<p class="catatan">Kirim bukti bayar setelah transfer. Kode dikirim setelah pembayaran dicek.</p></div>';
+    h+='<div class="card"><h2>Mulai beli</h2><p>'+tombolBeli('Halo, saya ingin membeli E-book OSN-K SMP. Bab yang ingin saya beli: Bab ...','Beli lewat WhatsApp')+'</p></div>';
+    return h;
+  }
   function daftarEbook(m){ return daftarMateri(m.bagian).filter(function(x){return x.ebook}).sort(function(a,b){return a.nomor-b.nomor}); }
   function ebook(m){
     var b=byId(BAGIAN,m.bagian), sub=b.sub&&m.sub?byId(b.sub,m.sub):null, d=EBAB[m.id];
@@ -160,7 +187,7 @@
       h+='<div class="card gerbang"><h2>Bab ini khusus pemegang kode akses</h2><p>Bab 1 dapat dibuka gratis. Bab ini dibuka dengan kode akses yang kamu dapat setelah pembayaran. Kode berlaku untuk bab yang dibeli saja.</p>'+
          '<label for="kode"><b>Kode akses</b></label><input id="kode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" value="'+kodeAmbil(m.nomor).replace(/[^A-Za-z0-9_-]/g,'')+'">'+
          '<button class="btn" id="bukakode">Buka bab</button><div class="pesan" id="pesan" role="status" aria-live="polite"></div>'+
-         '<p>Belum punya kode untuk Bab '+m.nomor+'? Hubungi penulis lewat Instagram <a href="https://instagram.com/cupink13" target="_blank" rel="noopener">@cupink13</a>.</p></div>';
+         '<h3 class="sb">Belum punya kode untuk Bab '+m.nomor+'?</h3><p>'+tombolBeli('Halo, saya ingin membeli E-book OSN-K SMP Bab '+m.nomor+' ('+m.judul+').','Beli Bab '+m.nomor+' lewat WhatsApp')+'</p><p><a href="#beli">Lihat harga dan cara pembayaran</a></p></div>';
     } else {
       h+='<div class="card eb">'+d.pre+'</div>';
       h+='<div class="card"><h2>Isi bab</h2><ol class="toc">';
@@ -344,6 +371,7 @@
   function route(){
     var h=(location.hash||'#beranda').slice(1), isi=$('#isi'), aktif='beranda', html='', m=null, b=null;
     window.__redraw=null;
+    if(h==='beli'){ aktif='olim'; html=halamanBeli(); renderNav(aktif); isi.innerHTML=html; window.scrollTo(0,0); return; }
     if(h.indexOf('bagian-')===0){ b=byId(BAGIAN,h.slice(7)); }
     else if(h.indexOf('materi-')===0){ m=byId(MATERI,h.slice(7)); }
     if(b){ aktif=b.id; html=bagian(b); }
