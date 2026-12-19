@@ -1,6 +1,6 @@
 /* Pengaturan layanan kode akses (Google Apps Script).
    Setelah menerapkan skrip, tempel alamat aplikasi web (berakhiran /exec) di antara tanda kutip. */
-window.OSNK_API = 'https://script.google.com/macros/s/AKfycbydFesTGfXImDR5ZHij1rjOsITkeD-fS7aM8PF0PhJdI6FwV79MyGVdS05HGTMwexBG/exec';
+window.OSNK_API = '';
 
 /* Pengaturan halaman "Cara membeli". Isi sesuai data Anda lalu simpan. */
 window.OSNK_BELI = {
@@ -8,7 +8,7 @@ window.OSNK_BELI = {
   hargaBab: 10000,                 // harga satu bab dalam rupiah, contoh: 25000. Isi 0 bila belum ditentukan
   paket: [                     // paket hemat; hapus atau tambah baris sesuai kebutuhan
     // { nama: 'Paket Aljabar (Bab 2-7)', harga: 120000 },
-    // { nama: 'Paket Lengkap (Bab 2-24)', harga: 400000 }
+    { nama: 'Paket Lengkap, semua bab berbayar (Bab 2-24)', harga: 200000 }
   ],
   bayar: [                     // cara pembayaran yang ditampilkan, satu baris per cara
     'Bank BRI 341201050518532 a.n. SUFRIADIN',
