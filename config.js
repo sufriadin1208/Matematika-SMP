@@ -17,3 +17,6 @@ window.OSNK_BELI = {
   ],
   qris: ''                     // alamat gambar QRIS, contoh: 'qris.png' (unggah gambarnya ke repo). Kosongkan bila tidak ada
 };
+
+/* Penghitung pengunjung: daftar gratis di goatcounter.com, lalu isi nama situs Anda di sini (contoh: 'matematika-sufriadin'). Kosongkan bila belum. */
+window.GC_KODE = '';

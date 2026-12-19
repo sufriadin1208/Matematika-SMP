@@ -209,3 +209,6 @@ table.tb2 th{background:color-mix(in srgb,var(--blue) 10%,var(--card))}
     background-repeat:repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   @page{margin:14mm}
 }
+
+.btnwa{display:inline-block;text-decoration:none;background:#16a34a}
+@media print{.btnwa{display:none!important}}

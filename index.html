@@ -17,7 +17,7 @@
   </div>
 </header>
 <main class="wrap" id="isi"></main>
-<footer>Contoh soal dan angka pada halaman ini dibuat sebagai latihan.</footer>
+<footer>Contoh soal dan angka pada halaman ini dibuat sebagai latihan. &nbsp;·&nbsp; <a href="#tentang">Tentang dan Kontak</a></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
@@ -26,6 +26,10 @@
 <script src="k8.js"></script>
 <script src="k9.js"></script>
 <script src="config.js"></script>
+<script>
+/* Penghitung pengunjung (GoatCounter). Isi window.GC_KODE di config.js, contoh 'matematika-sufriadin'. */
+if(window.GC_KODE){ window.goatcounter={no_onload:true}; var gs=document.createElement('script'); gs.async=true; gs.src='https://gc.zgo.at/count.js'; gs.setAttribute('data-goatcounter','https://'+window.GC_KODE+'.goatcounter.com/count'); document.head.appendChild(gs); }
+</script>
 <script src="olim-daftar.js"></script>
 <script src="olim-bab01.js"></script>
 <script src="tka.js"></script>
@@ -440,10 +444,24 @@
   }
 
   /* ---------------- Router ---------------- */
+  function hitungHal(){
+    try{ if(window.goatcounter&&window.goatcounter.count) window.goatcounter.count({path:location.pathname+(location.hash||'#beranda'),title:document.title}); }catch(e){}
+  }
+  function halamanTentang(){
+    var B=window.OSNK_BELI||{}, wa=B.wa||'';
+    var h='<div class="crumb"><a href="#beranda">Beranda</a> / Tentang dan Kontak</div><h1>Tentang dan Kontak</h1>';
+    h+='<div class="card"><h2>Tentang situs ini</h2><p>Situs ini berisi materi, contoh soal, dan latihan matematika untuk SMP (Kelas 7, 8, 9), persiapan Olimpiade (OSN), dan TKA. Semua materi dan soal disusun sendiri oleh <b>SUFRIADIN</b> (@cupink13), guru matematika.</p>'+
+       '<p>Bab 1 Olimpiade dan semua materi Kelas 7 sampai 9 dapat dibuka gratis. Bab Olimpiade lainnya tersedia dengan kode akses. Lihat <a href="#beli">Cara membeli</a>.</p></div>';
+    h+='<div class="card"><h2>Kontak</h2><p>Pertanyaan, saran, atau laporan soal yang keliru dapat dikirim lewat WhatsApp.</p>'+
+       (wa?'<p><a class="btnpdf" style="display:inline-block;text-decoration:none" href="https://wa.me/'+encodeURIComponent(wa)+'?text='+encodeURIComponent('Halo, saya ingin bertanya tentang situs belajar matematika.')+'" target="_blank" rel="noopener">Hubungi lewat WhatsApp</a></p>':'<p>Nomor WhatsApp belum diisi.</p>')+'</div>';
+    h+='<div class="card"><h2>Hak cipta</h2><p>Materi dan soal di sini dilindungi hak cipta. Silakan dipakai untuk belajar dan mengajar, tetapi tidak untuk dijual atau disebarkan ulang tanpa izin.</p></div>';
+    return h;
+  }
   function tambahPDF(m,isi){
     var d=document.createElement('div'); d.className='pdfbar';
-    d.innerHTML='<button type="button" class="btnpdf">Unduh PDF</button><span>Di jendela cetak, pilih tujuan &ldquo;Simpan sebagai PDF&rdquo;.</span>';
+    d.innerHTML='<button type="button" class="btnpdf">Unduh PDF</button><a class="btnpdf btnwa" target="_blank" rel="noopener">Bagikan ke WhatsApp</a><span>Di jendela cetak, pilih tujuan &ldquo;Simpan sebagai PDF&rdquo;.</span>';
     isi.insertBefore(d,isi.firstChild);
+    var wl=d.querySelector('.btnwa'); wl.href='https://wa.me/?text='+encodeURIComponent((m.judul||'Materi matematika')+' - '+location.href);
     var f=document.createElement('div'); f.className='cetakfoot';
     f.textContent='SUFRIADIN (@cupink13). Materi dan soal ini dilarang disebarkan atau dijual tanpa izin.';
     isi.appendChild(f);
@@ -456,6 +474,7 @@
   function route(){
     var h=(location.hash||'#beranda').slice(1), isi=$('#isi'), aktif='beranda', html='', m=null, b=null;
     window.__redraw=null;
+    if(h==='tentang'){ aktif='beranda'; html=halamanTentang(); renderNav(aktif); isi.innerHTML=html; window.scrollTo(0,0); hitungHal(); return; }
     if(h==='beli'){ aktif='olim'; html=halamanBeli(); renderNav(aktif); isi.innerHTML=html; window.scrollTo(0,0); return; }
     if(h.indexOf('bagian-')===0){ b=byId(BAGIAN,h.slice(7)); }
     else if(h.indexOf('materi-')===0){ m=byId(MATERI,h.slice(7)); }
@@ -464,6 +483,7 @@
     else html=beranda();
     renderNav(aktif); isi.innerHTML=html; tex(isi);
     if(m) tambahPDF(m,isi);
+    hitungHal();
     if(m){ try{ if(m.widget&&WIDGET[m.widget]) WIDGET[m.widget]($('#widget')); }catch(e){ if(window.console) console.error(e); } if(m.tka) pasangTKA(m); else if(m.ebook) pasangEbook(m); else if(m.subbab) pasangBab(m); else pasangSoal(m.soal,$('#soal'),$('#skor')); }
     window.scrollTo(0,0);
   }
