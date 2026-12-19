@@ -19,4 +19,4 @@ window.OSNK_BELI = {
 };
 
 /* Penghitung pengunjung: daftar gratis di goatcounter.com, lalu isi nama situs Anda di sini (contoh: 'matematika-sufriadin'). Kosongkan bila belum. */
-window.GC_KODE = '';
+window.GC_KODE = 'matematika-sufriadin';
