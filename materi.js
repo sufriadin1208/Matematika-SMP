@@ -20,7 +20,12 @@ const BAGIAN = [
       { id: 'komb', nama: 'Kombinatorik (Bab 19-23)' },
       { id: 'akhir', nama: 'Persiapan akhir (Bab 24)' }
     ] },
-  { id: 'tka', nama: 'TKA', ket: 'Tes Kemampuan Akademik Matematika SMP/MTs: soal TKA 2026 dan paket latihan',
+  { id: 'tka-sd', nama: 'TKA SD', ket: 'Tes Kemampuan Akademik Matematika SD/MI: soal TKA 2026 dan paket latihan',
+    sub: [
+      { id: 'resmi', nama: 'Soal TKA 2026' },
+      { id: 'latihan', nama: 'Paket latihan' }
+    ] },
+  { id: 'tka-smp', nama: 'TKA SMP', ket: 'Tes Kemampuan Akademik Matematika SMP/MTs: soal TKA 2026 dan paket latihan',
     sub: [
       { id: 'resmi', nama: 'Soal TKA 2026' },
       { id: 'latihan', nama: 'Paket latihan' }
