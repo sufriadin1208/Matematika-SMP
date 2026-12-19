@@ -140,3 +140,50 @@ table.harga td{border-bottom:1px solid var(--line);padding:8px 4px}
 table.harga td.kn{text-align:right;font-weight:800;white-space:nowrap}
 img.qris{max-width:260px;width:100%;border:1px solid var(--line);border-radius:10px}
 .catatan{color:var(--muted);font-size:.9rem}
+
+/* ---- Soal TKA ---- */
+.tsoal{margin-bottom:16px}
+.tkahead{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:8px}
+.tkahead .no{font-weight:800;font-size:1.05rem}
+.tkahead .jenis{font-size:.78rem;font-weight:800;border-radius:999px;padding:1px 10px;background:var(--orange-soft);color:var(--orange)}
+.tkahead .ind{font-size:.78rem;color:var(--muted)}
+.tkat{margin-bottom:6px}
+.instr{color:var(--blue);font-weight:700}
+.pilih{display:grid;gap:8px;margin:8px 0}
+.pilih .opt .hur{font-weight:800;margin-right:6px}
+.pilih .opt svg.gb{margin:4px 0}
+.chk{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--card);cursor:pointer}
+.chk input{margin-top:5px;width:18px;height:18px}
+.chk.benar{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--card))}
+.chk.salah{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.tabelgulung{overflow-x:auto}
+table.kat{border-collapse:collapse;width:100%;margin:8px 0}
+table.kat th,table.kat td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:middle}
+table.kat th{background:color-mix(in srgb,var(--blue) 10%,var(--card))}
+table.kat td:nth-child(n+2),table.kat th:nth-child(n+2){text-align:center;width:92px}
+table.kat input{width:18px;height:18px}
+table.kat td.benar{background:color-mix(in srgb,var(--good) 20%,var(--card))}
+table.kat td.salah{background:color-mix(in srgb,var(--bad) 20%,var(--card))}
+.tsoal .pesan{color:var(--bad);font-weight:700;margin-top:8px}
+.catsal{font-size:.85rem;color:var(--muted)}
+.tkacat,.tkaskor{margin-bottom:12px}
+svg.gb{display:block;margin:8px auto;max-width:100%;height:auto}
+svg.gb text{fill:currentColor}
+.gbaris{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:8px 0}
+table.tb2{border-collapse:collapse;margin:8px 0}
+table.tb2 th,table.tb2 td{border:1px solid var(--line);padding:6px 12px}
+table.tb2 th{background:color-mix(in srgb,var(--blue) 10%,var(--card))}
+.vchwrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:10px 0}
+.vch{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
+.vch .vl{background:#7a1233;color:#fff;padding:10px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.8rem;min-width:84px}
+.vch .vl b{font-size:1.3rem}
+.vch .vr{padding:8px 12px;display:flex;flex-direction:column;justify-content:center;font-size:.8rem}
+.vch .vr b{font-size:1.05rem}
+.tangki{border:2px solid var(--line);border-radius:10px;padding:12px 18px;text-align:center;min-width:200px;display:flex;flex-direction:column;gap:4px;background:var(--card)}
+.kotakc{border:3px solid #40c4b0;border-radius:10px;padding:12px;text-align:center;margin:10px 0;background:var(--card)}
+.skema{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.skema span{border:1px solid #6aa84f;background:color-mix(in srgb,#6aa84f 25%,var(--card));padding:6px 10px;border-radius:6px;font-size:.85rem}
+.skema i{background:color-mix(in srgb,#f1c232 35%,var(--card));padding:6px 10px;border-radius:6px;font-size:.85rem}
+.lok{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.lok span{border-radius:999px;padding:2px 12px;font-size:.8rem;font-weight:700;color:#222}
+.fda{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--card)}

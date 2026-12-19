@@ -28,6 +28,7 @@
 <script src="config.js"></script>
 <script src="olim-daftar.js"></script>
 <script src="olim-bab01.js"></script>
+<script src="tka.js"></script>
 <script>
 (function(){
   var $=function(s,root){return (root||document).querySelector(s)};
@@ -69,6 +70,7 @@
     return h;
   }
   function materi(m){
+    if(m.tka) return tkaHal(m);
     if(m.ebook) return ebook(m);
     if(m.subbab) return bab(m);
     var b=byId(BAGIAN,m.bagian), sub=b.sub&&m.sub?byId(b.sub,m.sub):null;
@@ -367,6 +369,76 @@
     window.__redraw=gambar; gambar();
   };
 
+
+  /* ---------------- Soal TKA (pilihan ganda, pilihan ganda kompleks, benar/salah) ---------------- */
+  var JENIS_TKA={pg:'Pilihan ganda',mcma:'Pilihan ganda kompleks (pilih semua yang benar)',kat:'Pilihan ganda kompleks (benar atau salah)'};
+  function tkaHal(m){
+    var b=byId(BAGIAN,m.bagian), sub=b.sub&&m.sub?byId(b.sub,m.sub):null;
+    var h='<div class="crumb"><a href="#beranda">Beranda</a> / <a href="#bagian-'+b.id+'">'+b.nama+'</a>'+(sub?' / '+sub.nama:'')+'</div>';
+    h+='<h1>'+m.judul+'</h1><p class="lead">'+m.ringkas+'</p>';
+    if(m.catatan) h+='<div class="card tkacat">'+m.catatan+'</div>';
+    h+='<div class="card tkaskor"><p class="skor" id="tsk"></p><button class="btn" id="tulang">Ulangi dari awal</button></div><div id="tsoal"></div>';
+    var dl=daftarMateri(m.bagian), i=dl.indexOf(m);
+    h+='<div class="pn"><span>'+(i>0?'<a href="#materi-'+dl[i-1].id+'">&larr; '+dl[i-1].judul+'</a>':'')+'</span><span>'+(i<dl.length-1?'<a href="#materi-'+dl[i+1].id+'">'+dl[i+1].judul+' &rarr;</a>':'')+'</span></div>';
+    return h;
+  }
+  function pasangTKA(m){
+    var list=m.soal, box=$('#tsoal'), skor=$('#tsk'), benar=0, jawab=0;
+    function upd(){ skor.textContent= jawab? ('Benar '+benar+' dari '+jawab+' soal yang dijawab (dari '+list.length+' soal)') : ('Ada '+list.length+' soal. Kerjakan satu per satu; jawaban dicek setelah kamu memilih atau menekan tombol Periksa.'); }
+    var h='';
+    list.forEach(function(s,i){
+      h+='<section class="card tsoal" data-i="'+i+'"><div class="tkahead"><span class="no">Soal '+(i+1)+'</span><span class="jenis">'+JENIS_TKA[s.j]+'</span>'+(s.ind?'<span class="ind">'+s.ind+'</span>':'')+'</div>';
+      h+='<div class="tkat">'+s.t+'</div>'+(s.g||'')+(s.t2?'<p>'+s.t2+'</p>':'')+(s.instr?'<p class="instr">'+s.instr+'</p>':'');
+      if(s.j==='pg'){
+        h+='<div class="pilih">'+s.o.map(function(o,j){return '<button class="opt" data-j="'+j+'"><span class="hur">'+String.fromCharCode(65+j)+'.</span> '+o+'</button>'}).join('')+'</div>';
+      } else if(s.j==='mcma'){
+        h+='<div class="pilih">'+s.o.map(function(o,j){return '<label class="chk"><input type="checkbox" value="'+j+'"><span>'+o+'</span></label>'}).join('')+'</div><button class="btn cekt">Periksa jawaban</button>';
+      } else {
+        h+='<div class="tabelgulung"><table class="kat"><thead><tr><th>Pernyataan</th><th>'+s.kl[0]+'</th><th>'+s.kl[1]+'</th></tr></thead><tbody>'+
+          s.s.map(function(r,ri){return '<tr><td>'+r[0]+'</td><td><input type="radio" name="r'+i+'_'+ri+'" value="0" aria-label="'+s.kl[0]+'"></td><td><input type="radio" name="r'+i+'_'+ri+'" value="1" aria-label="'+s.kl[1]+'"></td></tr>'}).join('')+'</tbody></table></div><button class="btn cekt">Periksa jawaban</button>';
+      }
+      h+='<div class="pesan" hidden></div>'+(s.cat?'<p class="catsal">Catatan: '+s.cat+'</p>':'')+'<div class="catatan" hidden></div></section>';
+    });
+    box.innerHTML=h; tex(box); upd();
+    function selesai(el,s,ok){
+      jawab++; if(ok) benar++;
+      var c=$('.catatan',el); c.hidden=false; c.innerHTML='<b>'+(ok?'Benar. ':'Belum tepat. ')+'</b>'+(s.p||''); tex(c); upd();
+    }
+    $$('.tsoal',box).forEach(function(el){
+      var s=list[+el.dataset.i], done=false;
+      if(s.j==='pg'){
+        $$('.opt',el).forEach(function(b){ b.onclick=function(){
+          if(done) return; done=true; var j=+b.dataset.j;
+          $$('.opt',el).forEach(function(x){ x.disabled=true; var xj=+x.dataset.j; if(xj===s.k) x.classList.add('benar'); else if(xj===j) x.classList.add('salah'); });
+          selesai(el,s,j===s.k);
+        }; });
+      } else if(s.j==='mcma'){
+        $('.cekt',el).onclick=function(){
+          if(done) return; var pil=[]; $$('input',el).forEach(function(x){ if(x.checked) pil.push(+x.value); });
+          var pe=$('.pesan',el); if(!pil.length){ pe.hidden=false; pe.textContent='Pilih minimal satu jawaban dulu.'; return; }
+          pe.hidden=true; done=true; this.disabled=true;
+          $$('.chk',el).forEach(function(lb){ var x=$('input',lb), j=+x.value, inK=s.k.indexOf(j)>=0; x.disabled=true; if(inK) lb.classList.add('benar'); else if(x.checked) lb.classList.add('salah'); });
+          var ok=pil.length===s.k.length && pil.every(function(j){return s.k.indexOf(j)>=0});
+          selesai(el,s,ok);
+        };
+      } else {
+        $('.cekt',el).onclick=function(){
+          if(done) return; var pil=[], lengkap=true;
+          s.s.forEach(function(r,ri){ var v=null; $$('input[name="r'+el.dataset.i+'_'+ri+'"]',el).forEach(function(x){ if(x.checked) v=+x.value; }); if(v===null) lengkap=false; pil.push(v); });
+          var pe=$('.pesan',el); if(!lengkap){ pe.hidden=false; pe.textContent='Pilih jawaban untuk setiap pernyataan dulu.'; return; }
+          pe.hidden=true; done=true; this.disabled=true; var ok=true;
+          $$('tbody tr',el).forEach(function(tr,ri){
+            var kunci=s.s[ri][1]?0:1, bn=pil[ri]===kunci; if(!bn) ok=false;
+            $$('input',tr).forEach(function(x){ x.disabled=true; });
+            var td=$$('td',tr); td[kunci+1].classList.add('benar'); if(!bn) td[pil[ri]+1].classList.add('salah');
+          });
+          selesai(el,s,ok);
+        };
+      }
+    });
+    $('#tulang').onclick=function(){ pasangTKA(m); window.scrollTo(0,0); };
+  }
+
   /* ---------------- Router ---------------- */
   function route(){
     var h=(location.hash||'#beranda').slice(1), isi=$('#isi'), aktif='beranda', html='', m=null, b=null;
@@ -378,7 +450,7 @@
     else if(m){ aktif=m.bagian; html=materi(m); }
     else html=beranda();
     renderNav(aktif); isi.innerHTML=html; tex(isi);
-    if(m){ try{ if(m.widget&&WIDGET[m.widget]) WIDGET[m.widget]($('#widget')); }catch(e){ if(window.console) console.error(e); } if(m.ebook) pasangEbook(m); else if(m.subbab) pasangBab(m); else pasangSoal(m.soal,$('#soal'),$('#skor')); }
+    if(m){ try{ if(m.widget&&WIDGET[m.widget]) WIDGET[m.widget]($('#widget')); }catch(e){ if(window.console) console.error(e); } if(m.tka) pasangTKA(m); else if(m.ebook) pasangEbook(m); else if(m.subbab) pasangBab(m); else pasangSoal(m.soal,$('#soal'),$('#skor')); }
     window.scrollTo(0,0);
   }
   addEventListener('hashchange',route);
