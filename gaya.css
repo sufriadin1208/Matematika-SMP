@@ -80,3 +80,56 @@ figure.gbr figcaption{font-size:.85rem;color:var(--muted);margin-top:4px}
 .toc{margin:0;padding-left:20px}
 .toc a{font-weight:600;color:var(--blue);cursor:pointer}
 .levelbar{margin:6px 0 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* ---- e-book olimpiade ---- */
+.eb h3.sb{font-size:1.02rem;margin:16px 0 6px;color:var(--blue)}
+.eb .kotak{border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:10px;padding:10px 14px;margin:12px 0;background:var(--blue-soft)}
+.eb .kotak.oranye{border-left-color:var(--orange);background:var(--orange-soft)}
+.eb .kotak.hijau{border-left-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--card))}
+.eb .kotak.merah{border-left-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.eb .kotak.abu{border-left-color:var(--muted);background:var(--card)}
+.eb .kotak .jdl{font-weight:800;margin-bottom:4px}
+.eb .kotak.biru .jdl{color:var(--blue)}.eb .kotak.oranye .jdl{color:var(--orange)}.eb .kotak.hijau .jdl{color:var(--good)}.eb .kotak.merah .jdl{color:var(--bad)}
+.eb .kotak .ket{font-weight:600;color:var(--muted);font-size:.9rem}
+.eb details{margin:8px 0}
+.eb summary{cursor:pointer;font-weight:700;color:var(--blue)}
+.eb details.bukti{border:1px dashed var(--line);border-radius:10px;padding:6px 12px;background:var(--card)}
+.eb .jwb{background:var(--card);border:1px dashed var(--line);border-radius:8px;padding:6px 12px}
+.eb .tengah{text-align:center;margin:10px 0;overflow-x:auto}
+.eb .tengah table{margin:0 auto}
+.eb .tb{overflow-x:auto}
+.eb table.tb{border-collapse:collapse;margin:8px auto;max-width:100%;width:auto;font-size:.95rem}
+.eb table.tb td{border:1px solid var(--line);padding:5px 10px;text-align:center}
+.eb .kolom{column-gap:28px}.eb .kolom.k2{column-count:2}
+@media (max-width:600px){.eb .kolom.k2{column-count:1}}
+.eb img.tikz{max-width:100%;height:auto;vertical-align:middle}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .eb img.tikz{filter:invert(.92) hue-rotate(180deg)}}
+:root[data-theme="dark"] .eb img.tikz{filter:invert(.92) hue-rotate(180deg)}
+.eb ol.abc{list-style:none;counter-reset:a;padding-left:6px}.eb ol.abc>li{counter-increment:a}.eb ol.abc>li::before{content:"(" counter(a,lower-alpha) ") ";font-weight:700}
+.eb ol.ABC{list-style:upper-alpha}
+.eb .pil{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px 14px;margin:6px 0}
+.eb .sumber{display:inline-block;font-size:.78rem;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-bottom:4px}
+.eb .fbox{border:1px solid var(--ink);padding:1px 8px;border-radius:4px;display:inline-block}
+.eb .istilah{color:var(--muted)}
+.eb .galat{color:var(--bad)}
+.eb .gbr{margin:8px 0;text-align:center}
+.eb .katex-display{overflow-x:auto;overflow-y:hidden}
+.ebsoal{border-top:1px solid var(--line);padding:12px 0}
+.ebsoal:first-of-type{border-top:0}
+.ebsoal .no{font-weight:800;margin-right:4px}
+.ebsoal .isian{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.ebsoal input[type=text]{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:min(220px,60vw)}
+.ebsoal button.cek,.kunci button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:8px 14px;background:var(--blue);color:#fff;cursor:pointer}
+.ebsoal button.lihat{font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--card);color:var(--ink);cursor:pointer}
+.ebsoal .hasilc{margin-top:8px;font-weight:700}
+.ebsoal .hasilc.ok{color:var(--good)}.ebsoal .hasilc.no{color:var(--bad)}
+.ebsoal .kuncijw{margin-top:6px;background:var(--card);border:1px dashed var(--line);border-radius:8px;padding:6px 12px}
+.gerbang{max-width:520px}
+.gerbang input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;margin:8px 0}
+.gerbang .pesan{min-height:1.4em;color:var(--bad);font-weight:600}
+.lencana{display:inline-block;font-size:.72rem;font-weight:800;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+.lencana.gratis{background:color-mix(in srgb,var(--good) 18%,var(--card));color:var(--good)}
+.lencana.kunci{background:var(--orange-soft);color:var(--orange)}
+
+.btn{font:inherit;font-weight:700;border:0;border-radius:8px;padding:9px 16px;background:var(--blue);color:#fff;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}

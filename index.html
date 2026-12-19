@@ -25,6 +25,9 @@
 <script src="k7.js"></script>
 <script src="k8.js"></script>
 <script src="k9.js"></script>
+<script src="config.js"></script>
+<script src="olim-daftar.js"></script>
+<script src="olim-bab01.js"></script>
 <script>
 (function(){
   var $=function(s,root){return (root||document).querySelector(s)};
@@ -40,7 +43,7 @@
     BAGIAN.forEach(function(b){ h+='<a href="#bagian-'+b.id+'"'+(aktif===b.id?' aria-current="page"':'')+'>'+b.nama+'</a>'; });
     $('#nav').innerHTML=h;
   }
-  function kartu(m){ return '<a class="topic" href="#materi-'+m.id+'"><b>'+m.judul+'</b><small>'+m.ringkas+'</small></a>'; }
+  function kartu(m){ var l=m.ebook?(m.gratis?'<span class="lencana gratis">Gratis</span>':'<span class="lencana kunci">Berkode</span>'):''; return '<a class="topic" href="#materi-'+m.id+'"><b>'+m.judul+l+'</b><small>'+m.ringkas+'</small></a>'; }
   function daftarMateri(bid){ return MATERI.filter(function(m){return m.bagian===bid}); }
 
   /* ---------------- Halaman ---------------- */
@@ -65,6 +68,7 @@
     return h;
   }
   function materi(m){
+    if(m.ebook) return ebook(m);
     if(m.subbab) return bab(m);
     var b=byId(BAGIAN,m.bagian), sub=b.sub&&m.sub?byId(b.sub,m.sub):null;
     var h='<div class="crumb"><a href="#beranda">Beranda</a> / <a href="#bagian-'+b.id+'">'+b.nama+'</a>'+(sub?' / '+sub.nama:'')+'</div>';
@@ -125,6 +129,115 @@
           $$('.opt',el).forEach(function(x){ x.disabled=true; var xj=+x.dataset.j; if(xj===s.k) x.classList.add('benar'); else if(xj===j) x.classList.add('salah'); });
           var c=$('.catatan',el); c.hidden=false; c.innerHTML='<b>'+(j===s.k?'Benar. ':'Belum tepat. ')+'</b>'+s.p; tex(c); upd();
         };
+      });
+    });
+  }
+
+
+  /* ---------------- E-book Olimpiade (bab gratis dan bab berkode) ---------------- */
+  var EBAB=window.EBAB=window.EBAB||{};
+  function kodeSimpan(k){ try{ if(k==null) localStorage.removeItem('osnk-kode'); else localStorage.setItem('osnk-kode',k); }catch(e){} }
+  function kodeAmbil(){ try{ return localStorage.getItem('osnk-kode')||''; }catch(e){ return ''; } }
+  function angkaIsi(s){
+    if(s==null) return NaN;
+    s=String(s).trim().replace(/\s+/g,'').replace(/[\u2212\u2013]/g,'-').replace(/\u202f/g,'').replace(/%/g,'');
+    if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s=s.replace(/\./g,'').replace(',','.'); else s=s.replace(',','.');
+    return angkaJ(s);
+  }
+  function angkaJ(s){
+    var m=String(s).match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
+    if(m){ var q=+m[2]; return q?(+m[1])/q:NaN; }
+    if(/^-?\d+(\.\d+)?$/.test(s)) return +s;
+    return NaN;
+  }
+  function samaAngka(a,b){ return isFinite(a)&&isFinite(b)&&Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(b)); }
+  function daftarEbook(m){ return daftarMateri(m.bagian).filter(function(x){return x.ebook}).sort(function(a,b){return a.nomor-b.nomor}); }
+  function ebook(m){
+    var b=byId(BAGIAN,m.bagian), sub=b.sub&&m.sub?byId(b.sub,m.sub):null, d=EBAB[m.id];
+    var h='<div class="crumb"><a href="#beranda">Beranda</a> / <a href="#bagian-'+b.id+'">'+b.nama+'</a>'+(sub?' / '+sub.nama:'')+'</div>';
+    h+='<h1>'+m.judul+'</h1><p class="lead">'+m.ringkas+'</p>';
+    if(!d){
+      h+='<div class="card gerbang"><h2>Bab ini khusus pemegang kode akses</h2><p>Bab 1 dapat dibuka gratis. Bab 2 sampai 24 dibuka dengan kode akses dari penulis. Satu kode berlaku untuk semua bab.</p>'+
+         '<label for="kode"><b>Kode akses</b></label><input id="kode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" value="'+kodeAmbil().replace(/[^A-Za-z0-9_-]/g,'')+'">'+
+         '<button class="btn" id="bukakode">Buka bab</button><div class="pesan" id="pesan" role="status" aria-live="polite"></div>'+
+         '<p>Belum punya kode? Hubungi penulis lewat Instagram <a href="https://instagram.com/cupink13" target="_blank" rel="noopener">@cupink13</a>.</p></div>';
+    } else {
+      h+='<div class="card eb">'+d.pre+'</div>';
+      h+='<div class="card"><h2>Isi bab</h2><ol class="toc">';
+      d.bagian.forEach(function(s,i){ h+='<li><a class="goto" data-t="'+m.id+'-'+s.id+'">'+s.judul+'</a></li>'; });
+      if(d.latihan) h+='<li><a class="goto" data-t="'+m.id+'-latihan">'+d.latihan.judul+'</a></li>';
+      h+='</ol></div>';
+      d.bagian.forEach(function(s,i){ h+='<section class="card eb" id="'+m.id+'-'+s.id+'"><h2>'+m.nomor+'.'+(i+1)+' '+s.judul+'</h2>'+s.html+'</section>'; });
+      if(d.latihan){
+        h+='<section class="card eb" id="'+m.id+'-latihan"><h2>'+m.nomor+'.'+(d.bagian.length+1)+' '+d.latihan.judul+'</h2>'+d.latihan.intro;
+        d.latihan.grup.forEach(function(g,gi){
+          h+='<h3 class="sb">'+g.judul+'</h3>'+g.intro+'<p class="skor" id="esk-'+gi+'"></p><div id="eg-'+gi+'">';
+          g.soal.forEach(function(s,si){
+            var pre='<span class="no">'+s.no+'.</span> '+(s.sumber?'<span class="sumber">'+s.sumber+'</span> ':''), tt=(s.t.indexOf('<p>')===0)?('<p>'+pre+s.t.slice(3)):('<p>'+pre+'</p>'+s.t);
+            h+='<div class="ebsoal" data-g="'+gi+'" data-i="'+si+'"><div>'+tt+'</div>';
+            if(s.o&&s.k){ s.o.forEach(function(o,j){ h+='<button class="opt" data-j="'+j+'"><b>'+String.fromCharCode(65+j)+'.</b> '+o+'</button>'; }); }
+            else if(s.o){ h+='<div class="pil">'+s.o.map(function(o,j){return '<span><b>'+String.fromCharCode(65+j)+'.</b> '+o+'</span>'}).join('')+'</div><div class="isian"><button class="lihat">Lihat kunci</button></div>'; }
+            else if(s.n!=null){ h+='<div class="isian"><input type="text" inputmode="text" autocomplete="off" aria-label="Jawaban soal '+s.no+'" placeholder="Jawabanmu"><button class="cek">Periksa</button><button class="lihat">Lihat kunci</button></div>'; }
+            else { h+='<div class="isian"><button class="lihat">Lihat kunci</button></div>'; }
+            h+='<div class="hasilc" aria-live="polite"></div><div class="kuncijw" hidden></div></div>';
+          });
+          h+='</div>';
+        });
+        h+='</section>';
+      }
+    }
+    var dl=daftarEbook(m), i=dl.indexOf(m);
+    h+='<div class="pn"><span>'+(i>0?'<a href="#materi-'+dl[i-1].id+'">&larr; '+dl[i-1].judul+'</a>':'')+'</span><span>'+(i<dl.length-1?'<a href="#materi-'+dl[i+1].id+'">'+dl[i+1].judul+' &rarr;</a>':'')+'</span></div>';
+    return h;
+  }
+  function muatBab(m,kode,auto){
+    var p=$('#pesan');
+    function say(t){ if(p) p.textContent=t; }
+    if(!window.OSNK_API){ say('Layanan kode akses belum dipasang oleh penulis.'); return; }
+    kode=String(kode||'').trim(); if(!kode){ say('Isi kode akses dulu.'); return; }
+    say('Memeriksa kode...');
+    fetch(window.OSNK_API+'?kode='+encodeURIComponent(kode)+'&bab='+m.nomor).then(function(r){return r.json();}).then(function(j){
+      if(j&&j.ok&&j.data){ EBAB[m.id]=j.data; kodeSimpan(kode); route(); }
+      else { say((j&&j.pesan)||'Kode tidak dikenali.'); if(auto) kodeSimpan(null); }
+    }).catch(function(){ say('Tidak bisa terhubung ke layanan kode. Coba lagi sebentar lagi.'); });
+  }
+  function pasangEbook(m){
+    var d=EBAB[m.id];
+    if(!d){
+      var t=$('#bukakode'), inp=$('#kode');
+      if(t) t.onclick=function(){ muatBab(m,inp.value,false); };
+      if(inp) inp.onkeydown=function(e){ if(e.key==='Enter') muatBab(m,inp.value,false); };
+      if(kodeAmbil()&&window.OSNK_API) muatBab(m,kodeAmbil(),true);
+      return;
+    }
+    $$('.goto').forEach(function(a){ a.onclick=function(e){ e.preventDefault(); var el=document.getElementById(a.dataset.t); if(el&&el.scrollIntoView) el.scrollIntoView({behavior:'smooth',block:'start'}); }; });
+    if(!d.latihan) return;
+    d.latihan.grup.forEach(function(g,gi){
+      var benar=0, jawab=0, sk=$('#esk-'+gi);
+      function upd(){ sk.textContent= jawab?('Benar '+benar+' dari '+jawab+' soal yang dijawab (dari '+g.soal.length+' soal)'):('Ada '+g.soal.length+' soal.'); }
+      upd();
+      $$('#eg-'+gi+' .ebsoal').forEach(function(el){
+        var s=g.soal[+el.dataset.i], hc=$('.hasilc',el), kj=$('.kuncijw',el), selesai=false;
+        function tunjukKunci(){ kj.hidden=false; kj.innerHTML='<b>Kunci:</b> '+s.a; tex(kj); }
+        function nilai(ok){ if(selesai) return; selesai=true; jawab++; if(ok) benar++; upd(); }
+        $$('.opt',el).forEach(function(b){
+          b.onclick=function(){
+            var j=+b.dataset.j, ok=String.fromCharCode(65+j)===s.k;
+            $$('.opt',el).forEach(function(x){ x.disabled=true; var L=String.fromCharCode(65+(+x.dataset.j)); if(L===s.k) x.classList.add('benar'); else if(+x.dataset.j===j) x.classList.add('salah'); });
+            hc.className='hasilc '+(ok?'ok':'no'); hc.textContent=ok?'Benar.':'Belum tepat.'; tunjukKunci(); nilai(ok);
+          };
+        });
+        var cek=$('.cek',el), inp=$('input',el), lihat=$('.lihat',el);
+        function periksa(){
+          var v=angkaIsi(inp.value);
+          if(!isFinite(v)){ hc.className='hasilc no'; hc.textContent='Tulis jawaban berupa bilangan, pecahan seperti 3/4, atau desimal.'; return; }
+          var ok=samaAngka(v,angkaJ(s.n));
+          hc.className='hasilc '+(ok?'ok':'no'); hc.textContent=ok?'Benar.':'Belum tepat. Coba lagi, atau lihat kunci.';
+          if(ok){ tunjukKunci(); inp.disabled=true; cek.disabled=true; } nilai(ok);
+        }
+        if(cek) cek.onclick=periksa;
+        if(inp) inp.onkeydown=function(e){ if(e.key==='Enter') periksa(); };
+        if(lihat) lihat.onclick=function(){ tunjukKunci(); };
       });
     });
   }
@@ -237,7 +350,7 @@
     else if(m){ aktif=m.bagian; html=materi(m); }
     else html=beranda();
     renderNav(aktif); isi.innerHTML=html; tex(isi);
-    if(m){ try{ if(m.widget&&WIDGET[m.widget]) WIDGET[m.widget]($('#widget')); }catch(e){ if(window.console) console.error(e); } if(m.subbab) pasangBab(m); else pasangSoal(m.soal,$('#soal'),$('#skor')); }
+    if(m){ try{ if(m.widget&&WIDGET[m.widget]) WIDGET[m.widget]($('#widget')); }catch(e){ if(window.console) console.error(e); } if(m.ebook) pasangEbook(m); else if(m.subbab) pasangBab(m); else pasangSoal(m.soal,$('#soal'),$('#skor')); }
     window.scrollTo(0,0);
   }
   addEventListener('hashchange',route);
