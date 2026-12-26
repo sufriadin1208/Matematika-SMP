@@ -25,8 +25,9 @@ const BAGIAN = [
       { id: 'resmi', nama: 'Soal TKA 2026' },
       { id: 'latihan', nama: 'Paket latihan' }
     ] },
-  { id: 'tka-smp', nama: 'TKA SMP', ket: 'Tes Kemampuan Akademik Matematika SMP/MTs: soal TKA 2026 dan paket latihan',
+  { id: 'tka-smp', nama: 'TKA SMP', ket: 'Tes Kemampuan Akademik Matematika SMP/MTs: modul belajar, soal TKA 2026, dan paket latihan',
     sub: [
+      { id: 'modul', nama: 'Modul belajar (4 bab)' },
       { id: 'resmi', nama: 'Soal TKA 2026' },
       { id: 'latihan', nama: 'Paket latihan' }
     ] }

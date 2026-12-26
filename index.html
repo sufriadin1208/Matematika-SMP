@@ -33,6 +33,7 @@ if(window.GC_KODE){ window.goatcounter={no_onload:true}; var gs=document.createE
 <script src="olim-daftar.js"></script>
 <script src="olim-bab01.js"></script>
 <script src="tka.js"></script>
+<script src="modul-daftar.js"></script>
 <script>
 (function(){
   var $=function(s,root){return (root||document).querySelector(s)};
@@ -63,6 +64,7 @@ if(window.GC_KODE){ window.goatcounter={no_onload:true}; var gs=document.createE
     var h='<div class="crumb"><a href="#beranda">Beranda</a> / '+b.nama+'</div><h1>'+b.nama+'</h1><p class="lead">'+b.ket+'</p>';
     var daftar=daftarMateri(b.id);
     if(b.id==='olim') h+='<p><a class="btn" href="#beli">Cara membeli bab berkode</a></p>';
+    if(b.id==='tka-smp') h+='<p><a class="btn" href="modul-tka-smp.pdf" download>Unduh modul lengkap (PDF)</a></p>';
     if(b.sub){
       b.sub.forEach(function(s){
         var ds=daftar.filter(function(m){return m.sub===s.id});
@@ -74,6 +76,7 @@ if(window.GC_KODE){ window.goatcounter={no_onload:true}; var gs=document.createE
     return h;
   }
   function materi(m){
+    if(m.modul) return modulHal(m);
     if(m.tka) return tkaHal(m);
     if(m.ebook) return ebook(m);
     if(m.subbab) return bab(m);
@@ -374,6 +377,41 @@ if(window.GC_KODE){ window.goatcounter={no_onload:true}; var gs=document.createE
   };
 
 
+
+  /* ---------------- Modul TKA SMP (per bab, dimuat saat dibuka) ---------------- */
+  function modulHal(m){
+    var h='<div class="crumb"><a href="#beranda">Beranda</a> / <a href="#bagian-tka-smp">TKA SMP</a> / Modul belajar</div>';
+    h+='<h1>'+m.judul+'</h1><p class="lead">'+m.ringkas+'</p>';
+    h+='<div class="card"><p class="mdl-unduh"><a class="btn" href="modul-tka-smp.pdf" download>Unduh modul lengkap (PDF)</a></p>';
+    h+='<h2>Isi bab</h2><ol class="toc">'+m.daftar.map(function(d){return '<li><a class="goto" data-t="s-'+d[0]+'">'+d[0]+' '+d[1]+'</a></li>';}).join('')+'</ol>';
+    h+='<p class="kecil">Tiap sub bab berisi materi, contoh, Latihan A (soal biasa), Latihan B (model TKA), dan Latihan C (model College Board/SAT). Kunci dan pembahasan ada di bagian bawah tiap sub bab, ketuk untuk membukanya.</p></div>';
+    h+='<div id="modulbox"><p class="kosong">Memuat isi bab ...</p></div>';
+    var ds=MATERI.filter(function(x){return x.modul}), i=ds.indexOf(m);
+    h+='<div class="pn"><span>'+(i>0?'<a href="#materi-'+ds[i-1].id+'">&larr; '+ds[i-1].judul+'</a>':'')+'</span><span>'+(i<ds.length-1?'<a href="#materi-'+ds[i+1].id+'">'+ds[i+1].judul+' &rarr;</a>':'')+'</span></div>';
+    return h;
+  }
+  function pasangModul(m){
+    $$('.goto').forEach(function(a){ a.onclick=function(e){ e.preventDefault(); var el=document.getElementById(a.dataset.t); if(el&&el.scrollIntoView) el.scrollIntoView({behavior:'smooth',block:'start'}); }; });
+    function tampil(){
+      var data=(window.MODUL_DATA||{})[m.bab], box=$('#modulbox'); if(!box||!data) return;
+      var b=m.judul.replace(/^Modul Bab \d+\.\s*/,'');
+      box.innerHTML=data.map(function(s){
+        return '<section class="card mdl" id="s-'+s.no+'" data-r="0"><div class="mdl-head"><small>Bab '+m.bab+' &middot; '+b+'</small><h2>'+s.no+' &nbsp;'+s.judul+'</h2><p class="komp"><b>Kompetensi yang diukur.</b> Memahami, mengaplikasikan, dan bernalar yang lebih tinggi untuk menyelesaikan permasalahan terkait '+s.kompetensi+'.</p></div>'+s.html+(s.kunci?'<details class="mdl-kunci"><summary>Kunci dan pembahasan '+s.no+'</summary>'+s.kunci+'</details>':'')+'</section>';
+      }).join('');
+      var cards=$$('.mdl',box);
+      function r(c){ if(c.dataset.r==='0'){ c.dataset.r='1'; tex(c); } }
+      if('IntersectionObserver' in window){
+        var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ r(e.target); io.unobserve(e.target); } }); },{rootMargin:'900px 0px'});
+        cards.forEach(function(c){ io.observe(c); });
+      } else cards.forEach(r);
+      $$('details',box).forEach(function(d){ d.addEventListener('toggle',function(){ var c=d.closest('.mdl'); if(c) r(c); }); });
+    }
+    if(window.MODUL_DATA&&window.MODUL_DATA[m.bab]) return tampil();
+    var sc=document.createElement('script'); sc.src='modul-bab'+m.bab+'.js'; sc.onload=tampil;
+    sc.onerror=function(){ var b=$('#modulbox'); if(b) b.innerHTML='<p class="kosong">Isi bab belum bisa dimuat. Periksa koneksi lalu muat ulang halaman.</p>'; };
+    document.head.appendChild(sc);
+  }
+
   /* ---------------- Soal TKA (pilihan ganda, pilihan ganda kompleks, benar/salah) ---------------- */
   var JENIS_TKA={pg:'Pilihan ganda',mcma:'Pilihan ganda kompleks (pilih semua yang benar)',kat:'Pilihan ganda kompleks (benar atau salah)'};
   function tkaHal(m){
@@ -484,7 +522,7 @@ if(window.GC_KODE){ window.goatcounter={no_onload:true}; var gs=document.createE
     renderNav(aktif); isi.innerHTML=html; tex(isi);
     if(m) tambahPDF(m,isi);
     hitungHal();
-    if(m){ try{ if(m.widget&&WIDGET[m.widget]) WIDGET[m.widget]($('#widget')); }catch(e){ if(window.console) console.error(e); } if(m.tka) pasangTKA(m); else if(m.ebook) pasangEbook(m); else if(m.subbab) pasangBab(m); else pasangSoal(m.soal,$('#soal'),$('#skor')); }
+    if(m){ try{ if(m.widget&&WIDGET[m.widget]) WIDGET[m.widget]($('#widget')); }catch(e){ if(window.console) console.error(e); } if(m.modul) pasangModul(m); else if(m.tka) pasangTKA(m); else if(m.ebook) pasangEbook(m); else if(m.subbab) pasangBab(m); else pasangSoal(m.soal,$('#soal'),$('#skor')); }
     window.scrollTo(0,0);
   }
   addEventListener('hashchange',route);
