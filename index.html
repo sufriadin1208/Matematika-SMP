@@ -47,6 +47,7 @@ if(window.GC_KODE){ window.goatcounter={no_onload:true}; var gs=document.createE
   function renderNav(aktif){
     var h='<a href="#beranda"'+(aktif==='beranda'?' aria-current="page"':'')+'>Beranda</a>';
     BAGIAN.forEach(function(b){ h+='<a href="#bagian-'+b.id+'"'+(aktif===b.id?' aria-current="page"':'')+'>'+b.nama+'</a>'; });
+    h+='<a href="#koleksi"'+(aktif==='koleksi'?' aria-current="page"':'')+'>Koleksi Olimpiade</a>';
     $('#nav').innerHTML=h;
   }
   function kartu(m){ var l=m.ebook?(m.gratis?'<span class="lencana gratis">Gratis</span>':'<span class="lencana kunci">Berkode</span>'):''; return '<a class="topic" href="#materi-'+m.id+'"><b>'+m.judul+l+'</b><small>'+m.ringkas+'</small></a>'; }
@@ -58,12 +59,13 @@ if(window.GC_KODE){ window.goatcounter={no_onload:true}; var gs=document.createE
     BAGIAN.forEach(function(b){
       h+='<a class="topic" href="#bagian-'+b.id+'"><b>'+b.nama+'</b><small>'+b.ket+'</small><br><small>'+daftarMateri(b.id).length+' materi</small></a>';
     });
-    return h+'</div>';
+    h+='</div><p style="margin-top:16px"><a class="btn" href="#koleksi">Koleksi soal dan materi olimpiade</a></p>';
+    return h;
   }
   function bagian(b){
     var h='<div class="crumb"><a href="#beranda">Beranda</a> / '+b.nama+'</div><h1>'+b.nama+'</h1><p class="lead">'+b.ket+'</p>';
     var daftar=daftarMateri(b.id);
-    if(b.id==='olim') h+='<p><a class="btn" href="#beli">Cara membeli bab berkode</a></p>';
+    if(b.id==='olim') h+='<p><a class="btn" href="#beli">Cara membeli bab berkode</a> <a class="btn" href="#koleksi">Koleksi soal dan materi olimpiade</a></p>';
     if(b.id==='tka-smp') h+='<p><a class="btn" href="modul-tka-smp.pdf" download>Unduh modul lengkap (PDF)</a></p>';
     if(b.sub){
       b.sub.forEach(function(s){
@@ -169,6 +171,24 @@ if(window.GC_KODE){ window.goatcounter={no_onload:true}; var gs=document.createE
     var u=linkWA(teks);
     if(u) return '<a class="btn" href="'+u+'" target="_blank" rel="noopener">'+label+'</a>';
     return '<a class="btn" href="https://instagram.com/cupink13" target="_blank" rel="noopener">Hubungi lewat Instagram @cupink13</a>';
+  }
+  var LYNK='https://lynk.id/sufriadin';
+  function halamanKoleksi(){
+    var G=[
+      ['Buku Olimpiade Matematika','Buku lengkap materi, contoh, dan latihan soal.',['Buku Olimpiade Matematika SD','Buku Olimpiade Matematika SMP']],
+      ['Pembahasan OSN-K SMP','Pembahasan soal tingkat kabupaten 2016\u20132026.',['Pembahasan OSN-K SMP permateri lengkap 2016\u20132026','Aljabar, Geometri, Teori Bilangan, dan Kombinatorik (per materi)','Pembahasan OSN-K Matematika SMP 2025']],
+      ['Pembahasan OSN SD','Pembahasan OSN-K dan OSN-P Matematika SD.',['OSN-K SD per tahun (2017\u20132025)','Paket OSN-K SD 2017 sampai 2025','OSN-P Matematika SD 2023']],
+      ['Pembahasan OSN-K SMA','Pembahasan OSN-K SMA 2018\u20132026.',['Permateri lengkap 2018\u20132026','Aljabar, Geometri, Teori Bilangan, dan Kombinatorik (per materi)']],
+      ['Lainnya','',['Materi, contoh, dan latihan soal TIU CPNS dan kedinasan']]
+    ];
+    var h='<div class="crumb"><a href="#beranda">Beranda</a> / Koleksi Olimpiade</div><h1>Kumpulan soal dan materi olimpiade</h1>';
+    h+='<p class="lead">Buku dan pembahasan soal olimpiade matematika SD, SMP, dan SMA karya SUFRIADIN. Daftar lengkap, harga, dan pembelian ada di halaman toko.</p>';
+    h+='<p><a class="btn" href="'+LYNK+'" target="_blank" rel="noopener">Buka toko: lynk.id/sufriadin</a></p><div class="grid">';
+    G.forEach(function(g){
+      h+='<div class="topic"><b>'+g[0]+'</b>'+(g[1]?'<small>'+g[1]+'</small>':'')+'<ul style="margin:8px 0 0;padding-left:18px;font-size:.9rem">'+g[2].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>';
+    });
+    h+='</div><p class="kosong" style="margin-top:14px">Ingin mencoba dulu? <a href="#materi-osnk-01">Bab 1 buku Olimpiade SMP</a> tersedia gratis di situs ini.</p>';
+    return h;
   }
   function halamanBeli(){
     var B=window.OSNK_BELI||{}, h='<div class="crumb"><a href="#beranda">Beranda</a> / Cara membeli</div><h1>Cara membeli e-book OSN-K</h1>';
@@ -513,6 +533,7 @@ if(window.GC_KODE){ window.goatcounter={no_onload:true}; var gs=document.createE
     var h=(location.hash||'#beranda').slice(1), isi=$('#isi'), aktif='beranda', html='', m=null, b=null;
     window.__redraw=null;
     if(h==='tentang'){ aktif='beranda'; html=halamanTentang(); renderNav(aktif); isi.innerHTML=html; window.scrollTo(0,0); hitungHal(); return; }
+    if(h==='koleksi'){ aktif='koleksi'; html=halamanKoleksi(); renderNav(aktif); isi.innerHTML=html; window.scrollTo(0,0); return; }
     if(h==='beli'){ aktif='olim'; html=halamanBeli(); renderNav(aktif); isi.innerHTML=html; window.scrollTo(0,0); return; }
     if(h.indexOf('bagian-')===0){ b=byId(BAGIAN,h.slice(7)); }
     else if(h.indexOf('materi-')===0){ m=byId(MATERI,h.slice(7)); }
